@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang = "uk">
+<head>
+<meta charset = "utf-8">
+<meta name = "viewport" content = "width=device-width, initial-scale=1">
+<title> Gluster Cloud </title>
+<style>
+:root {
+  --bg: #0c1220;
+  --panel: #131c31;
+  --panel-2: #192540;
+  --text: #e6edf7;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --border: rgba(148, 163, 184, 0.18);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+}
+.section-title {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.devices li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: 0.95rem;
+}
+.ip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+.bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  width: {{ (disk.percent if disk is defined else 0) }}%;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+.dropzone {
+  display: block;
+  text-align: center;
+  padding: 20px 14px;
+  border: 1.5px dashed rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.05);
+  color: var(--text);
+  font-size: 0.98rem;
+  cursor: pointer;
+}
+.dropzone input[type = "file"] { display: none; }
+.files {
+  display: grid;
+  gap: 8px;
+}
+.files-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.file-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  word-break: break-word;
+}
+.file-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+.file-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.file-name {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.button:hover { border-color: var(--accent); }
+.button-danger { color: #fca5a5; }
+.version-input { display: none; }
+.empty {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .wrap { padding: 12px; gap: 12px; }
+  .card { padding: 14px; border-radius: 12px; }
+  .devices li { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .file-row { align-items: flex-start; flex-direction: column; }
+  .file-details { width: 100%; align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<main class = "wrap">
+<section class = "card">
+  <h1> Gluster Cloud </h1>
+  <p class = "section-title"> Пристрої в мережі </p>
+  <ul class = "devices" id = "devices-list">
+    {% for dev in devices | default([
+      {"name": "Acer-Fedora", "ip": "100.96.86.85"},
+      {"name": "oppo-reno13-fs-5g", "ip": "100.85.10.41"},
+      {"name": "gluster-node-3", "ip": "192.168.122.13"}
+    ]) %}
+      <li>
+        <span>{{ dev.name }}</span>
+        <span class = "ip" > {{ dev.ip }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class = "card">
+  <div class = "bar-head">
+    <span> Заповнення пам'яті </span>
+    <span id = "disk-label">{{ (disk.used_human if disk is defined else "—") }} / {{ (disk.total_human if disk is defined else "—") }} ({{ (disk.percent if disk is defined else 0) }}%)</span>
+  </div>
+  <div class = "bar"><span id = "disk-bar"></span></div>
+</section>
+
+    <section class="card">
+      <form id="upload-form" method="post" action="/api/upload" enctype="multipart/form-data">
+        <label class="dropzone">
+          Перетягни файл сюди або натисни, щоб завантажити нову версію
+          <input id="file-input" type="file" name="file">
+        </label>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="files-heading">
+        <p class="section-title">Файли</p>
+        <button id="refresh-files" class="button" type="button">Оновити список</button>
+      </div>
+      <div id="files-list" class="files">
+        <p class="empty">Завантаження списку...</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function formatSize(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return '';
+      const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'];
+      let i = 0;
+      let val = bytes;
+      while (val >= 1024 && i < units.length - 1) {
+        val /= 1024;
+        i++;
+      }
+      return i === 0 ? `${val} ${units[i]}` : `${val.toFixed(1)} ${units[i]}`;
+    }
+
+    async function loadMeta() {
+      const res = await fetch('/api/meta');
+      if (!res.ok) throw new Error(`/api/meta returned HTTP ${res.status}`);
+      const data = await res.json();
+
+      if (data.disk) {
+        const lbl = document.getElementById('disk-label');
+        const bar = document.getElementById('disk-bar');
+        if (lbl) lbl.textContent = `${data.disk.used_human} / ${data.disk.total_human} (${data.disk.percent}%)`;
+        if (bar) bar.style.width = `${data.disk.percent}%`;
+      }
+
+      if (Array.isArray(data.devices)) {
+        const list = document.getElementById('devices-list');
+        if (list) {
+          list.replaceChildren(...data.devices.map(dev => {
+            const li = document.createElement('li');
+            const name = document.createElement('span');
+            const ip = document.createElement('span');
+            name.textContent = dev.name;
+            ip.className = 'ip';
+            ip.textContent = dev.ip;
+            li.append(name, ip);
+            return li;
+          }));
+        }
+      }
+    }
+
+    async function loadFiles() {
+      const list = document.getElementById('files-list');
+      if (!list) return;
+      const res = await fetch('/api/files');
+      if (!res.ok) throw new Error(`/api/files returned HTTP ${res.status}`);
+      const docs = await res.json();
+
+      if (!Array.isArray(docs) || docs.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'empty';
+        empty.textContent = 'Сховище порожнє. Завантаж перший файл.';
+        list.replaceChildren(empty);
+        return;
+      }
+
+      list.replaceChildren(...docs.map(doc => {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+
+        const actions = document.createElement('div');
+        actions.className = 'file-actions';
+
+        const updateButton = document.createElement('button');
+        updateButton.className = 'button';
+        updateButton.type = 'button';
+        updateButton.textContent = 'Оновити';
+        updateButton.setAttribute('aria-label', `Завантажити нову версію: ${doc.name}`);
+
+        const versionInput = document.createElement('input');
+        versionInput.className = 'version-input';
+        versionInput.type = 'file';
+        versionInput.setAttribute('aria-label', `Файл нової версії: ${doc.name}`);
+        updateButton.addEventListener('click', () => versionInput.click());
+        versionInput.addEventListener('change', async () => {
+          if (!versionInput.files || !versionInput.files.length) return;
+          const formData = new FormData();
+          formData.append('file', versionInput.files[0]);
+          try {
+            const response = await fetch(`/api/files/${doc.id}/version`, {
+              method: 'POST',
+              body: formData
+            });
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+            }
+            await Promise.all([loadFiles(), loadMeta()]);
+          } catch (error) {
+            alert(`Не вдалося оновити файл: ${error.message}`);
+          } finally {
+            versionInput.value = '';
+          }
+        });
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'button button-danger';
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Видалити';
+        deleteButton.setAttribute('aria-label', `Видалити файл: ${doc.name}`);
+        deleteButton.addEventListener('click', async () => {
+          if (!confirm(`Видалити файл «${doc.name}» разом з усіма версіями?`)) return;
+          try {
+            const response = await fetch(`/api/files/${doc.id}`, { method: 'DELETE' });
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+            }
+            await Promise.all([loadFiles(), loadMeta()]);
+          } catch (error) {
+            alert(`Не вдалося видалити файл: ${error.message}`);
+          }
+        });
+        actions.append(updateButton, versionInput, deleteButton);
+
+        const details = document.createElement('div');
+        details.className = 'file-details';
+        const name = document.createElement('a');
+        name.className = 'file-name';
+        name.textContent = doc.name;
+
+        const latest = Array.isArray(doc.versions) && doc.versions.length ? doc.versions[0] : null;
+        if (latest) {
+          name.href = `/api/view/${latest.id}`;
+          name.target = '_blank';
+          name.rel = 'noopener noreferrer';
+          name.title = 'Відкрити файл в окремій вкладці';
+        } else {
+          name.removeAttribute('href');
+        }
+
+        const meta = document.createElement('span');
+        meta.className = 'ip';
+        meta.textContent = latest
+          ? `v${latest.version} · ${formatSize(latest.size_bytes)}`
+          : '';
+
+        details.append(name, meta);
+        row.append(actions, details);
+        return row;
+      }));
+    }
+
+    const form = document.getElementById('upload-form');
+    const fileInput = document.getElementById('file-input');
+    const refreshButton = document.getElementById('refresh-files');
+
+    if (refreshButton) {
+      refreshButton.addEventListener('click', () => {
+        loadFiles().catch(err => {
+          console.error('Unable to refresh /api/files:', err);
+          alert(`Не вдалося оновити список файлів: ${err.message}`);
+        });
+      });
+    }
+
+    if (form && fileInput) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!fileInput.files || !fileInput.files.length) return;
+
+        const fd = new FormData(form);
+        try {
+          const res = await fetch('/api/upload', { method: 'POST', body: fd });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+          }
+          fileInput.value = '';
+          await Promise.all([loadFiles(), loadMeta()]);
+        } catch (error) {
+          alert(`Помилка завантаження: ${error.message}`);
+        }
+      });
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length) {
+          form.requestSubmit();
+        }
+      });
+    }
+
+    loadMeta().catch(err => console.error('Unable to load /api/meta:', err));
+    loadFiles().catch(err => console.error('Unable to load /api/files:', err));
+  </script>
+
+</body>
+</html>
